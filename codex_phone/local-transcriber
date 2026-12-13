@@ -1,0 +1,9 @@
+#!/bin/zsh
+set -eu
+cd -- "${0:A:h:h}"
+model="build/bench-microphone/ggml-small-q5_1.bin"
+if [[ ! -f "$model" ]]; then
+    model="build/sip-lab/whisper-ggml-tiny.bin"
+fi
+exec build/sip-lab/whisper-env/bin/python -m codex_phone.transcribe_local \
+    --model "${CODEX_PHONE_WHISPER_MODEL:-$model}" "$1"

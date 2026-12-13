@@ -1,0 +1,5 @@
+; Only the authenticated FXS endpoint uses this private context.
+[codex-phone-private]
+exten => 700,1,Stasis(codex-handset)
+ same => n,Hangup()
+exten => _X.,1,Hangup()

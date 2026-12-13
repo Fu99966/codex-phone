@@ -1,0 +1,8 @@
+; The ARI HTTP listener should bind to loopback in http.conf.
+[general]
+enabled=yes
+
+[codex-phone]
+type=user
+read_only=no
+password=CHANGE_THIS_LOCALLY

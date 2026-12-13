@@ -1,0 +1,26 @@
+; Include in a local Asterisk installation. Replace the password before enabling.
+[transport-codex-udp]
+type=transport
+protocol=udp
+bind=0.0.0.0:5060
+
+[601]
+type=endpoint
+transport=transport-codex-udp
+context=codex-phone-private
+disallow=all
+allow=ulaw
+auth=codex-phone-auth
+aors=601
+direct_media=no
+
+[601]
+type=aor
+max_contacts=1
+remove_existing=yes
+
+[codex-phone-auth]
+type=auth
+auth_type=userpass
+username=601
+password=CHANGE_THIS_LOCALLY

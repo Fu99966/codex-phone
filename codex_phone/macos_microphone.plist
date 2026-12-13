@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key>
+    <string>local.codex-red-phone.microphone</string>
+    <key>CFBundleName</key>
+    <string>Codex 座机麦克风</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>按 B1 后录制一次语音查询或口述任务，在本机转写。语音任务在第二次短按时提交给 Codex。</string>
+</dict>
+</plist>

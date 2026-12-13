@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codex 语音座机</title>
+<style>
+:root{--paper:#f6f6f4;--ink:#222324;--sub:#666762;--edge:#e5e4df;--red:#ce3026;--green:#187455}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif}
+button,summary{cursor:pointer}button{font:inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:white;color:inherit;border:1px solid var(--edge);border-radius:10px;min-height:43px;padding:0 16px;font-weight:550;transition:.16s}
+button:hover{filter:brightness(.95)}button:active{transform:translateY(1px)}button:focus-visible,summary:focus-visible{outline:3px solid #215ad8;outline-offset:3px}button:disabled{cursor:default;opacity:.55}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+[hidden]{display:none!important}.bar{background:white;border-bottom:1px solid var(--edge)}main,header{max-width:1140px;margin:auto;padding:0 30px}
+header,.line,.right,.brand,.entry,.led,.label{display:flex;align-items:center}.line,header{justify-content:space-between;gap:12px}header{min-height:76px}.brand{gap:12px}.brand b{font-size:21px;letter-spacing:-.45px}.mark{width:38px;height:38px;border-radius:12px;background:var(--red);color:white;display:grid;place-items:center}.mark svg.i{width:24px;height:24px}.right{gap:24px}
+.led{gap:8px;color:var(--green);font-size:14px;font-weight:550}.led:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px #14734e10}
+.led.bad{color:#a64d0a}#mode{border:none;min-height:44px;padding:0;font-size:14px}#mode i{display:block;border-radius:30px;background:#adada7;width:37px;padding:3px}
+#mode i:before{content:"";display:block;width:16px;height:16px;border-radius:50%;background:white;transition:.2s}#mode[aria-checked=true] i{background:var(--red)}#mode[aria-checked=true] i:before{transform:translateX(15px)}
+main{padding-block:32px}.grid{display:grid;grid-template-columns: .94fr 1.28fr;gap:22px;align-items:stretch}
+section,details{background:white;border:1px solid var(--edge);border-radius:20px;box-shadow:0 2px 4px #34251504}
+.control{padding:23px 28px 27px;position:relative;overflow:hidden;text-align:center;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(170deg,#fff7f1,#fffaf7 55%,#fff 85%)}
+.control .line{font-weight:550;font-size:14px}.mono{font:13px ui-monospace,Menlo,monospace;letter-spacing:.03em;color:var(--sub)}#indicator{gap:7px;color:#87584a}.phone{height:217px;display:flex;justify-content:center;position:relative;align-items:center}
+.phone>svg{width:100%;max-width:370px;overflow:visible}.phone .receiver{transform-origin:180px 90px;transition:transform .35s cubic-bezier(.21,.69,.22,1)}
+[data-call=off_hook] .receiver{transform:translate(0,-16px) rotate(-6deg)}
+[data-call=ringing] .receiver{animation:ring .23s ease-in-out infinite alternate}@keyframes ring{from{transform:translate(-2px,-5px) rotate(-4deg)}to{transform:translate(2px,-5px) rotate(4deg)}}
+h1,h2,p{margin:0;overflow-wrap:anywhere}h1{font-size:28px;line-height:1.32;letter-spacing:-.7px;font-weight:680}h2{font-size:18px;letter-spacing:-.25px}#hint{color:var(--sub);font-size:14px;margin:10px auto 20px;min-height:44px;max-width:335px;text-wrap:pretty}
+.actions{display:flex;gap:10px}#main{flex:1;color:white;background:var(--red);border:0;min-height:50px;font-weight:600;font-size:16px;box-shadow:inset 0 1px 0 #fff3,0 4px 8px #a228181c}
+#main svg{width:21px;height:21px}#main.stop{background:#343534}
+.chat{display:flex;flex-direction:column;padding:20px 27px 24px;min-width:0}#clear{font-size:13px;color:var(--sub);border:0;padding:0 4px}.steps{display:flex;gap:8px;list-style:none;padding:0;margin:16px 0 10px}.steps li{flex:1;text-align:left;color:#71716e;font-size:13px}.steps li:before{content:"";display:block;height:4px;border-radius:12px;background:#efeeeb;margin-bottom:8px}.steps li.on{color:var(--red);font-weight:600}.steps li.on:before{background:var(--red)}.steps li.past:before{background:#e79a8e}
+.chunk{margin-top:20px}.label{gap:10px;font-weight:600}.label .icon{display:grid;place-items:center;border-radius:50%;height:30px;width:30px;background:#f0f1f3;color:#52575a}.label svg.i{width:17px;height:17px}.label .code{color:#fff;background:#232423}
+.content{margin:9px 0 0 40px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px;line-height:1.68;max-height:200px;overflow:auto}
+.empty{color:#757570;font-size:15px}.reply{margin:24px 0 0;padding-top:22px;border-top:1px solid var(--edge);flex:1}#answer.short{font-size:34px;font-weight:650;line-height:1.3}
+#meter{height:32px;display:flex;align-items:center;gap:3px;margin:12px 0 0 40px}#meter i{height:3px;border-radius:3px;background:#d9d8d4;flex:1;transition:height .15s}#meter i.active{background:var(--red)}
+.footnote{display:flex;align-items:center;gap:7px;color:var(--sub);font-size:12px;margin-top:25px}.footnote svg.i{width:15px;height:15px}
+.devices{margin-top:22px;padding:22px 28px}.devices .line{margin-bottom:19px}.devices small{font-size:12px;color:var(--sub)}.devices nav{display:grid;grid-template-columns:repeat(4,1fr)}
+.device{display:flex;gap:12px;align-items:center;padding:2px 0}.device+.device{border-left:1px solid var(--edge);padding-left:24px}.device .i{color:#605c59;width:23px;height:23px}.device b{display:block;font-size:14px;font-weight:600}.device span{font-size:13px;color:var(--sub)}.device span.ok{color:var(--green)}
+details{margin-top:17px;border-radius:14px;padding:0 27px}summary{min-height:56px;display:flex;align-items:center;font-weight:600;gap:10px;list-style:none}summary::-webkit-details-marker{display:none}summary:after{content:"⌄";color:var(--sub);margin-left:auto}details[open] summary:after{transform:rotate(180deg)}#latest{font-weight:400;font-size:13px;color:var(--sub);margin-left:8px}
+.entry{border-top:1px solid var(--edge);padding:9px 0;gap:20px;font-size:14px}.entry time{color:var(--sub);font:12px Menlo,monospace}#extra{font-size:13px;color:var(--sub);padding:14px 0;border-top:1px solid var(--edge)}
+#warning{color:#8c321d;background:#fff1e8;border-radius:10px;padding:12px 16px;margin-bottom:16px}
+@media(max-width:900px){main,header{padding-inline:18px}.devices nav{grid-template-columns:1fr 1fr;row-gap:16px}.device:nth-child(3){border:none;padding-left:0}.control,.chat,.devices{padding:20px}.grid{gap:14px;grid-template-columns:1fr 1.15fr}}
+@media(max-width:700px){header{min-height:64px}.brand{gap:8px}.brand b{font-size:17px}.mark{height:31px;width:31px;border-radius:10px}header .led{display:none}main{padding:16px 13px 28px}.grid{display:flex;flex-direction:column}.phone{height:145px}.phone>svg{width:247px}h1{font-size:24px}#hint{min-height:0;margin-bottom:16px}.control{padding:17px 20px 19px}.devices{margin-top:14px}.device+.device{padding-left:12px}.device{gap:7px}.device .i{width:17px}.devices small{font-size:11px}.device span{font-size:12px}.chat{padding-top:14px}.steps{margin:9px 0 0}.content{margin-left:0}.footnote{font-size:11px}#latest{font-size:12px}details{padding:0 16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#open-thread{color:var(--green);padding:0 9px;font-size:14px;min-height:36px;letter-spacing:0}
+.thread-actions{display:flex;align-items:center;gap:6px}
+@media(max-width:500px){#open-thread{font-size:13px;padding:0 6px}.thread-actions{gap:1px}.chat h2{font-size:16px}}
+#destination{margin-top:18px;padding:12px 15px;border-left:3px solid var(--green);background:#f2f8f5;border-radius:0 9px 9px 0;overflow-wrap:anywhere}
+#destination span,#destination small{font-size:13px;color:#465c50}#destination strong{display:block;font-size:17px;margin:2px 0}
+#destination small{display:block}#open-thread{min-height:44px}#panel[data-review=true] .phone{height:160px}
+#panel[data-review=true] .phone svg{max-height:160px}#hint{overflow-wrap:anywhere}
+@media(max-width:700px){#panel[data-review=true] .phone{display:none}#panel[data-review=true] h1{margin-top:12px}.chat .line{flex-wrap:wrap}#destination{margin-top:12px}}
+#edit-body{display:block;width:100%;min-height:102px;resize:vertical;padding:12px 14px;margin:12px 0 0;box-sizing:border-box;border:1px solid #a3b8ad;border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:17px;line-height:1.6}
+#edit-body:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+#edit-note{display:flex;justify-content:space-between;gap:12px;color:var(--sub);font-size:13px;margin-top:9px}
+#edit-count{font-variant-numeric:tabular-nums;white-space:nowrap}
+#route{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 20px;padding:0 0 15px;border-bottom:1px solid var(--edge)}
+#route-label{font-size:14px;color:var(--sub)}#route-text{flex:1;min-width:130px;overflow-wrap:anywhere;font-weight:600}
+#route[data-picked=true] #route-text{color:var(--green)}
+#route button,#picker button{min-height:44px;font-size:14px}
+#choose{color:var(--green);border-color:#a9c6b9;font-weight:600}
+#auto,#picker-close{border:none;color:var(--sub);padding-inline:6px}
+#picker{padding:20px 22px 12px;border:1px solid var(--edge);border-radius:18px;width:min(470px,92vw);max-height:85dvh;color:var(--ink);box-shadow:0 16px 54px #28170c22}
+#picker::backdrop{background:#231c194d}
+#picker h2{font-size:19px;margin:0}
+#filter{font:inherit;font-size:16px;color:inherit;width:100%;min-height:44px;margin:12px 0;border:1px solid #949993;border-radius:9px;padding:8px 11px}
+#filter:focus-visible,#targets button:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+#targets{max-height:min(42dvh,380px);overflow:auto;overscroll-behavior:contain}
+#targets button{display:block;width:100%;border:none;border-top:1px solid var(--edge);border-radius:0;text-align:left;overflow-wrap:anywhere;padding:11px 9px;font-weight:600}
+#targets small{display:block;font-size:13px;color:var(--sub);margin-top:3px;font-weight:400}
+#pick-state{font-size:14px;color:var(--sub);margin:5px 0 10px;overflow-wrap:anywhere}
+@media(max-width:600px){#route{gap:6px;margin-bottom:12px;padding-bottom:10px}#route-text{font-size:14px}#route[data-picked=true] #route-text{flex-basis:calc(100% - 75px)}#choose{padding-inline:10px}#auto{margin-left:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="tel" viewBox="0 0 24 24"><path d="M3 14Q1 14 2 10Q3 6 12 6T22 11Q23 14 21 14L17 13Q16 13 16 10Q12 9 8 10Q8 13 7 13Z"/><path d="M8 16h8m-10 3h12"/></symbol>
+<symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0014 0v-2M12 19v3m-3 0h6"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9v6m4-10v14m5-16v18m5-15v12m4-9v6"/></symbol>
+<symbol id="board" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></symbol>
+<symbol id="speaker-icon" viewBox="0 0 24 24"><path d="M2 9v6h5l6 5V4L7 9H2m15-1q4 4 0 8m3-11q6 7 0 14"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0116 0"/></symbol>
+<symbol id="bot" viewBox="0 0 24 24"><path d="m4 7 5 5-5 5m8 0h8"/></symbol>
+<symbol id="del" viewBox="0 0 24 24"><path d="M3 6h18M5 6l1 15h12l1-15M9 6V3h6v3m-5 4v7m4-7v7"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3m-4 5v2"/></symbol>
+</defs></svg>
+<div class="bar"><header><div class="brand"><span class="mark"><svg class="i"><use href="#tel"/></svg></span><b>Codex 语音座机</b></div>
+<div class="right"><span class="led" id="link">正在连接</span><button id="mode" role="switch" aria-checked="false">连续模式<i></i></button></div></header></div>
+<main>
+<div id="warning" role="alert" hidden></div>
+<div id="route" hidden>
+<span id="route-label">下一轮</span><span id="route-text" aria-live="polite"></span>
+<button id="auto" hidden>恢复自动</button><button id="choose" aria-haspopup="dialog">指定对话</button>
+</div>
+<dialog id="picker" aria-labelledby="picker-title">
+<div class="line"><h2 id="picker-title">指定下一轮对话</h2><button id="picker-close">取消</button></div>
+<input type="search" id="filter" aria-label="搜索对话标题或项目" placeholder="搜索对话标题或项目" autocomplete="off" autofocus>
+<p id="pick-state" role="status">正在读取本机对话…</p>
+<div id="targets"></div>
+</dialog>
+<div class="grid">
+<section class="control" id="panel">
+<div class="line"><span id="indicator" class="label"><svg class="i"><use href="#sound"/></svg><span id="phase">连接中</span></span><span class="mono" id="timer">00:00</span></div>
+<div class="phone">
+<svg viewBox="0 0 360 214" fill="none" aria-hidden="true">
+<defs>
+<linearGradient id="base" x2="0" y2="1"><stop stop-color="#fd6650"/><stop offset=".52" stop-color="#db291c"/><stop offset="1" stop-color="#8b1816"/></linearGradient>
+<linearGradient id="face" x2=".93" y2=".34"><stop stop-color="#fa6853"/><stop offset=".22" stop-color="#eb3b2c"/><stop offset=".81" stop-color="#df2d21"/><stop offset="1" stop-color="#ae1a17"/></linearGradient>
+<linearGradient id="shell" x2=".12" y2="1"><stop stop-color="#fc9581"/><stop offset=".13" stop-color="#ff5943"/><stop offset=".48" stop-color="#eb3726"/><stop offset=".82" stop-color="#bb211a"/><stop offset="1" stop-color="#730e13"/></linearGradient>
+<radialGradient id="dial"><stop offset=".6" stop-color="#f5e3c8"/><stop offset=".98" stop-color="#c3976f"/><stop offset="1" stop-color="#6a2720"/></radialGradient>
+<filter id="blur" x="-50%" y="-80%" width="200%" height="260%"><feGaussianBlur stdDeviation="5"/></filter>
+<pattern id="coil" width="7" height="18" patternUnits="userSpaceOnUse"><path d="M0 1Q12 10 1 16" stroke="#95201d" stroke-width="4"/><path d="M1 2Q10 9 3 14" stroke="#f15541" stroke-width="1.5"/></pattern>
+</defs>
+<ellipse cx="181" cy="187" rx="113" ry="9" fill="#631714" opacity=".22" filter="url(#blur)"/>
+<path d="M82 83C45 81 35 92 37 118s32 44 72 32" stroke="#a61b16" stroke-width="5"/>
+<g id="cable"></g>
+<path d="M96 164L265 164V182Q264 190 253 190H107Q95 190 96 181Z" fill="#461c1b"/>
+<path d="M80 159Q81 151 91 140L112 88Q116 76 133 76H228Q245 77 249 88L269 140Q281 150 281 160V174Q280 184 265 185H97Q80 184 80 174Z" fill="url(#base)" stroke="#ae211b"/>
+<path d="M82 158Q83 150 93 139L113 89Q119 78 130 78H229Q241 78 247 89L268 139Q278 150 279 158Q279 165 266 165H94Q83 165 82 158Z" fill="url(#face)" stroke="#ff6750"/>
+<path d="M87 159Q90 162 110 162H254" stroke="#ffb79c" stroke-width="1.5" opacity=".65"/>
+<path d="M102 78V56Q105 47 116 53L125 68H235L244 53Q256 48 258 56V78Z" fill="url(#base)"/>
+<ellipse cx="180" cy="87" rx="77" ry="8" fill="#7f0e0a" opacity=".65" filter="url(#blur)"/>
+<g transform="translate(180 121) scale(1 .71)">
+<circle cy="3" r="53" fill="#9a1715"/><circle r="51" fill="#381d1c" stroke="#f76b55" stroke-width="2"/><circle r="46" fill="url(#dial)"/>
+<g id="holes"></g><circle r="24" fill="#77221e"/><circle r="21" fill="#e43a2b" stroke="#fa9685" stroke-width="1.7"/><circle r="17" fill="#fff4d8"/><text y="4" font-size="13" font-family="Menlo, monospace" font-weight="bold" fill="#792320" text-anchor="middle">B1</text>
+</g>
+<g class="receiver">
+<path d="M62 76Q60 49 81 40Q106 29 180 29Q254 29 279 40Q300 49 298 76L254 80L236 63Q231 60 220 60H140Q129 60 124 63L106 80Z" fill="url(#shell)" stroke="#aa2119" stroke-width="1.3"/>
+<path d="M82 46Q113 33 181 34T278 46" stroke="#ffd0be" stroke-width="3" opacity=".74" stroke-linecap="round"/>
+<path id="ear" d="M59 70Q61 62 72 62H105Q118 62 120 73L121 82Q121 90 112 92H68Q58 92 58 83Z" fill="url(#shell)" stroke="#a11d19"/>
+<use href="#ear" transform="translate(181 0)"/>
+<path d="M67 70Q72 67 102 67M249 70Q254 67 282 67" stroke="#ffb6a2" stroke-width="2" stroke-linecap="round"/>
+<path d="M59 83H120M241 83H300" stroke="#811815" stroke-width="1.4"/>
+</g></svg></div>
+<div><h1 id="title" aria-live="polite">正在连接设备</h1><p id="hint">正在读取本机座机服务</p>
+<div class="actions"><button id="main" disabled><svg class="i"><use id="mainicon" href="#mic"/></svg><span id="mainlabel">请稍候</span></button><button id="cancel" hidden>取消</button></div></div>
+</section>
+<section class="chat">
+<div class="line"><h2>本轮对话</h2><div class="thread-actions"><button id="open-thread" hidden>打开 B1 语音 ↗</button><button id="clear" title="只清除本页显示，保留 Codex 对话"><svg class="i"><use href="#del"/></svg>清除</button></div></div>
+<ol class="steps"><li>录音</li><li>转写</li><li>思考</li><li>播报</li></ol>
+<div id="destination" hidden aria-live="polite"><span id="destination-label">本轮发送至</span><strong id="destination-name"></strong><small id="destination-folder"></small></div>
+<div class="chunk"><div class="label"><span class="icon"><svg class="i"><use href="#user"/></svg></span><span id="question-label">你说的话</span></div><div id="editor" hidden>
+<textarea id="edit-body" rows="3" maxlength="2000" aria-labelledby="question-label" aria-describedby="edit-note"></textarea>
+<div id="edit-note"><span>可以直接改字。确认后只发送框里的正文。</span><span id="edit-count"></span></div>
+</div><p id="question" class="content empty">说完后，识别文字会显示在这里。</p><div id="meter" aria-label="本次录音电平"></div></div>
+<div class="chunk reply"><div class="label"><span class="icon code"><svg class="i"><use href="#bot"/></svg></span>Codex 回复</div><p id="answer" class="content empty" aria-live="polite">等待你发起语音任务。</p></div>
+<div class="footnote"><svg class="i"><use href="#lock"/></svg><span id="scope">录音在本机转写，提交的文字交给 Codex 处理。</span></div>
+</section>
+</div>
+<section class="devices"><div class="line"><h2>设备状态</h2><small id="updated">同步中</small></div>
+<nav aria-label="硬件状态"><div class="device"><svg class="i"><use href="#board"/></svg><div><b>STM32 · B1</b><span id="key">读取中</span></div></div>
+<div class="device"><svg class="i"><use href="#board"/></svg><div><b>移远 EC200U</b><span id="modem">读取中</span></div></div>
+<div class="device"><svg class="i"><use href="#mic"/></svg><div><b>Mac 麦克风</b><span id="microphone">读取中</span></div></div>
+<div class="device"><svg class="i"><use href="#speaker-icon"/></svg><div><b>J402 扬声器</b><span id="speaker">读取中</span></div></div></nav>
+</section>
+<details><summary>运行记录<span id="latest"></span></summary><div id="history"></div><div id="extra"></div></details>
+</main>
+<script>
+const pageRevision='__PHONE_REVISION__';
+const $=id=>document.getElementById(id), set=(id,text)=>{if($(id).textContent!==text)$(id).textContent=text};
+for(let n=0;n<10;n++){const a=(n*30-55)*Math.PI/180,x=Math.cos(a)*35,y=Math.sin(a)*35;$('holes').innerHTML+='<circle cx="'+x+'" cy="'+y+'" r="7.4" fill="#482523" stroke="#fffae2" stroke-width="1.4"/>'}
+for(let i=0;i<23;i++){let a=1.33+i*.145,x=78+41*Math.cos(a),y=115+36*Math.sin(a);$('cable').innerHTML+='<ellipse cx="'+x+'" cy="'+y+'" rx="6.3" ry="3.5" transform="rotate('+(a*57.3)+' '+x+' '+y+')" stroke="#ab241d" stroke-width="2.4"/>'}
+for(let i=0;i<48;i++)$('meter').append(document.createElement('i'));
+const clock=t=>new Date(t*1000).toTimeString().slice(0,8);
+let busy=false,lastHistory='',notice='',until=0,latest={},started=0;
+function paint(data){
+latest=data;const b=data.bench||{},v=data.desk||{},sip=data.sip,ok=b.connection==='ready',call=b.call,s=v.phase,
+ring=call==='ringing',rec=b.recordingTask,live=v.active,armed=ok&&v.armed,hook=call==='off_hook',query=b.voice==='recording'&&!rec,
+doing=live&&!armed&&['recognize','matching','prompt','review','sending','queued','accepted','delegated','answer'].includes(s), review=doing&&s==='review'&&!!v.reviewId,connected=ok&&Date.now()/1000-b.updated<4;
+const named=!!v.destinationTitle, target=named?'「'+v.destinationTitle+'」':'「B1 语音」';
+$('open-thread').hidden=!v.threadId;
+set('open-thread',named?'打开本轮对话 ↗':'打开 B1 语音 ↗');
+$('destination').hidden=!named;
+$('panel').dataset.review=String(review);
+set('destination-label',review?'等待确认 · 仅本轮有效':s==='delegated'?'已转交 · 等待完成':'本轮指定对话');
+set('destination-name',v.destinationTitle||'');
+set('destination-folder',named?'项目目录 · '+(v.destinationProject||'/')+' · '+(v.destinationId||'').slice(-6):'');
+set('question-label',named?(review?'核对并修改正文':'本轮正文'):'你说的话');
+set('scope',v.threadId?(review?'确认后，目标对话可按已有权限操作文件。':'沿用桌面对话权限，清除只影响本页。'):'录音在本机转写，提交的文字交给 Codex 处理。');
+const picked=!!v.nextTitle, picking=!!(connected&&armed&&v.canPick&&!b.announcing&&!rec&&!ring&&!hook&&!b.pending);
+$('route').hidden=!picking;
+if(!picking&&$('picker').open)$('picker').close();
+$('route').dataset.picked=String(picked);
+set('route-text',picked?'「'+v.nextTitle+'」 · '+v.nextProject+' · '+v.nextSuffix:'自动匹配，未点名发给 B1 语音');
+set('choose',picked?'更换对话':'指定对话');
+$('auto').hidden=!picked;
+$('auto').disabled=$('choose').disabled=busy;
+const tone=(ring||b.announcing)&&b.playback==='ringing';
+$('panel').dataset.call=ring&&!tone?'waiting':call;set('link',connected?'双板已连接':b.connection==='waiting'?'等待黑板':'双板未连接');$('link').classList.toggle('bad',!connected);
+$('mode').setAttribute('aria-checked',String(!!live));$('mode').disabled=busy||!!(live&&!v.owner)||!!rec||doing;
+$('mode').title=live&&!v.owner?'在语音任务终端按 Ctrl+C 退出':live?'关闭连续模式':'开启连续模式';
+let display=['准备就绪',b.hold?'按住 B1 说话':'轻点 B1 开始',b.hold?'听到提示音后对着 Mac 说话，松开提交。也可以轻点开始，再点一次提交。':'听到提示音后对着 Mac 说话，再轻点一次提交。','开始录音','record','mic',0];
+if(v.automatic&&b.hold){
+ display[0]='B1 语音 · 默认自动发送';
+ display[2]='可以说「发给红色座机，继续任务」，也可以先在上方指定对话。';
+}
+if(picking&&picked)display=['已指定下一轮对话',b.hold?'按住 B1 说任务':'轻点 B1 开始','只需说正文。发送到「'+v.nextTitle+'」前，请在网页确认。','开始录音','record','mic',0];
+if(!connected)display=['离线',b.connection==='waiting'?'等待黑板开机':'等待双板连接',b.connection==='waiting'?'白板已连接。请确认黑板 J401 已供电并开机。':'请接好白板 ST-LINK 和黑板 J401，确认设备开机。',!b.connection?'启动双板服务':'等待连接',!b.connection?'enable':'','board',0];
+else if(rec)display=['正在录音',b.held?(v.automatic?'松开 B1 识别对话':'松开 B1 转写'):'正在听你说话',b.held?'请对着 Mac 麦克风说话。':'说完后轻点 B1 或点击下方按钮提交。',v.automatic?'说完了，发送':'说完了，提交','submit','check',1];
+else if(ring)display=[tone?'正在响铃':'等待响铃确认',b.pending?'有待审批的请求':'Codex 来电了','轻点 B1 或点击接听，用 J402 听回复。','接听来电','answer','tel',4];
+else if(hook)display=['已摘机',query?'正在听查询指令':b.playback==='playing'?'正在播报':b.statusOnly?'当前在查询进度':'已接听',query?'可以说“进度”“重播”或“结束”。':b.statusOnly?'点击挂机，开启连续模式后就可以派任务。':'听完轻点 B1 挂机。接听中长按可问进度。','挂机','hangup','tel',b.statusOnly?0:4];
+else if(b.announcing)display=['工作已完成',b.playback==='ringing'?'正在响三声短铃':b.playback==='ring_wait'?'准备响铃':'正在播报完成提示','工作已完成，请查收。完整回答可在本页查看。','无需接听','','sound',4];
+else if(b.pending)display=['等待审批','请在电脑处理审批','确认完成后再开始下一轮。','等待处理','','lock',0];
+else if(!live)display=['待机','开启语音派任务','开启后按住白板蓝色 B1 说话。等待按键时麦克风保持关闭。','开启连续模式','enable','mic',0];
+else if(doing&&s==='recognize')display=['正在转写','正在识别语音','本机正在把刚才的录音转换成文字。','转写中','','sound',2];
+else if(doing&&['matching','prompt'].includes(s))display=['已转写','正在匹配对话','正在核对本机 Codex 的对话标题。','匹配中','','bot',2];
+else if(review)display=['待你确认',named?'核对对话和正文':'核对刚才说的话',named?'请核对目标对话，改好正文再确认。两分钟内未确认会自动取消。':'确认后发送到「B1 语音」。两分钟内未确认将取消。','确认发送','send','check',2];
+else if(doing&&s==='queued')display=['已入队','等待桌面 Codex','消息已投递到'+target+'。可以打开对话查看进度。','等待接收','','bot',3];
+else if(doing&&s==='sending')display=['已转写',named?'正在发送到指定对话':'正在发送到「B1 语音」','正在等待 Codex 确认接收。','正在发送','','bot',3];
+else if(doing&&s==='delegated')display=['已转交','等待'+target+'完成','收到目标对话的最终回复后，J402 才会响铃播报。','等待结果','','bot',3];
+else if(doing&&s==='accepted')display=['已接收','Codex 正在思考','完成后 J402 会响三声短铃，再播报完成提示，无需接听。','等待回复','','bot',3];
+else if(v.threadId&&['playing','speech_wait'].includes(b.playback))display=['工作已完成',b.playback==='playing'?'正在播报完成提示':'等待播报确认','工作已完成，请查收。完整回答可在本页查看。','无需接听','','sound',4];
+else if(doing&&s==='answer')display=['工作已完成','工作已完成，请查收。','完整回答可在本页查看。','准备下一轮','','check',4];
+else if(!armed)display=['正在准备',doing?'等待回拨':'正在连接语音服务','请等录音按钮亮起后再按 B1。','请稍候','','tel',doing?4:0];
+const [phase,title,hint,action,name,icon,step]=display;
+set('phase',phase);set('title',title);set('hint',hint);set('mainlabel',action);$('mainicon').setAttribute('href','#'+icon);
+$('main').dataset.action=name;set('cancel',review?'取消发送':'取消');$('main').disabled=busy||!name;$('main').classList.toggle('stop',name==='hangup');$('cancel').hidden=!rec&&!review;$('cancel').disabled=busy;$('clear').disabled=!!review;
+set('timer',rec&&v.start?'00:'+String(Math.min(60,Math.max(0,Math.floor(Date.now()/1000-v.start)))).padStart(2,'0'):'00:00');
+let warn=Date.now()<until?notice:v.error|| (b.playback==='error'?'模组返回音频错误，请检查黑板状态。':b.ackLate?(ring?'超过 2 秒还未收到响铃确认，仍可接听。':'超过 2 秒还未收到播报确认，请查看文字回复。'):b.stalled?'任务一段时间没有新进展。':'');
+set('warning',warn);$('warning').hidden=!warn;
+let q=v.prompt||'',a=v.answer||'';
+const editing=review&&named, field=$('edit-body');
+$('editor').hidden=!editing;$('question').hidden=editing;$('meter').hidden=editing;
+if(editing){
+ if(field.dataset.token!==v.reviewId){
+  field.value=q;
+  field.dataset.token=v.reviewId;
+ }
+ field.disabled=busy;
+ updateEditor();
+}else if(v.phase!=='review'&&data.desk){
+ field.value='';delete field.dataset.token;
+}
+set('question',q||(rec?'录音中…':s==='recognize'?'正在转写…':'说完后，识别文字会显示在这里。'));
+set('answer',a||(v.error?'本轮没有收到完整回答。':review?'确认后才会发送。':s==='queued'?'已进入桌面队列，等待回复…':s==='delegated'&&live?'已转交给'+target+'，任务尚未完成。':s==='accepted'&&live?'正在等待 Codex 的回答…':['prompt','matching'].includes(s)&&live?'正在核对目标对话…':'等待你发起语音任务。'));
+$('question').classList.toggle('empty',!q);$('answer').classList.toggle('empty',!a);$('answer').classList.toggle('short',!!a&&a.length<11);
+document.querySelectorAll('.steps li').forEach((li,i)=>li.className=step===i+1?'on':step>i+1||!step&&a?'past':'');
+let levels=v.levels||[];[...$('meter').children].forEach((it,i)=>{let value=levels[i-48+levels.length]||0;it.classList.toggle('active',value>1);it.style.height=Math.max(3,value*.32)+'px'});
+const dev=(id,t,good)=>{set(id,t);$(id).classList.toggle('ok',!!good)};
+dev('key',b.connection&&b.connection!=='disconnected'?({BUTTON:'已短按',QUERY:'已长按',RELEASE:'已松开'}[b.key]||'串口在线'):'未连接',ok);
+dev('modem',ok?'通信就绪':'等待连接',ok);dev('microphone',rec||query?'录音中':b.voice==='recognizing'?'识别中':'未录音',rec||query);
+dev('speaker',!ok?'未连接':doing&&s==='delegated'&&!b.announcing&&!ring&&!hook?'等待任务完成':({ring_wait:'等待响铃确认',ringing:'响铃中',speech_wait:'等待播报确认',playing:'播报中',done:'已播完',error:'音频错误'}[b.playback]||'待机'),tone||b.playback==='playing');
+set('updated',b.updated?'更新于 '+clock(b.updated):'设备离线');
+const rows=v.history||[],sig=JSON.stringify(rows);if(lastHistory!==sig){lastHistory=sig;$('history').replaceChildren();set('latest',rows.length?rows[0][1]:'暂无操作');
+for(const [t,msg] of rows){let div=document.createElement('div'),span=document.createElement('time');span.textContent=clock(t);div.className='entry';div.append(span,document.createTextNode(msg));$('history').append(div)}}
+set('extra','待审批 '+(b.pending||0)+' 项　·　待回拨 '+(b.callbacks||0)+' 通　·　'+(sip?'Asterisk '+(sip.connection==='ready'?'在线':'离线')+'　分机 '+sip.extension+(sip.registration==='online'?' 已注册':' 未注册')+'　'+({idle:'待机',ringing:'响铃',off_hook:'通话中'}[sip.call]||'')+'　待审批 '+sip.pending:'原装座机未启用'));
+}
+let options=[],pickRequest=0;
+async function targets(action,token){
+ const r=await fetch('/api/voice',{method:'POST',headers:{'Content-Type':'application/json','X-Desk':'1'},body:JSON.stringify({action,token}),signal:AbortSignal.timeout(14000)});
+ const data=await r.json();
+ if(!data.ok)throw Error(data.message||'无法加载对话，请重试。');
+ return data.targets;
+}
+function listOptions(){
+ const q=$('filter').value.trim().toLocaleLowerCase();
+ const found=options.filter(x=>[x.title,x.project,x.suffix].some(v=>v.toLocaleLowerCase().includes(q)));
+ set('pick-state',found.length?'选择后说出任务，核对正文再发送。仅本轮有效。':options.length?'未找到匹配的对话，请换个关键词。':'暂无可用对话，请先在 Codex 中给对话命名。');
+ $('targets').replaceChildren(...found.map(x=>{
+  const row=document.createElement('button'),detail=document.createElement('small');
+  row.textContent=x.title;detail.textContent=x.project+' · '+x.suffix;row.append(detail);
+  row.onclick=()=>pickTarget(x.token);
+  return row;
+ }));
+}
+async function pickTarget(token){
+ if(busy)return;
+ busy=true;
+ try{
+  await targets('choose-target',token);
+  $('picker').close();
+ }catch(e){
+  notice=e.message||'指定失败，请重试。';until=Date.now()+6000;
+  set('pick-state',notice);
+ }finally{busy=false;await refresh()}
+}
+$('picker').onclose=()=>{++pickRequest;options=[];$('targets').replaceChildren();$('filter').value=''};
+$('picker-close').onclick=()=>$('picker').close();
+$('auto').onclick=()=>pickTarget('');
+$('filter').oninput=listOptions;
+$('choose').onclick=async()=>{
+ const id=++pickRequest;
+ $('picker').showModal();$('filter').focus();
+ set('pick-state','正在读取本机对话…');
+ try{
+  const data=await targets('list-targets');
+  if(id!==pickRequest||!$('picker').open)return;
+  options=data;listOptions();
+ }catch(e){if(id===pickRequest)set('pick-state',e.message||'读取失败，请重新打开列表。')}
+};
+$('open-thread').onclick=()=>act('open-thread');
+let version=0;
+async function refresh(){
+ const id=++version;
+ try{
+  const r=await fetch('/api/codex-state',{cache:'no-store',headers:{'X-Phone-Revision':pageRevision},signal:AbortSignal.timeout(2400)});
+  if(!r.ok)throw Error();
+  const data=await r.json();
+  if(id!==version)return;
+  if(data.pageRevision&&data.pageRevision!==pageRevision&&!busy&&!data.bench?.recordingTask){
+   location.reload();
+   return;
+  }
+  paint(data);
+ }catch{
+  if(id===version){paint({});set('warning','网页和本机服务失去连接，正在重试。');$('warning').hidden=false}
+ }
+}
+function updateEditor(){
+ const body=$('edit-body').value;
+ set('edit-count',body.length+' / 2000');
+ if($('main').dataset.action==='send')$('main').disabled=busy||!body.trim();
+}
+$('edit-body').addEventListener('input',updateEditor);
+async function act(action){
+ if(!action||busy)return;
+ const reviewId=latest.desk?.reviewId;
+ let edited;
+ if(action==='send'&&latest.desk?.destinationId){
+  if(!reviewId||$('edit-body').dataset.token!==reviewId)return;
+  edited=$('edit-body').value.trim();
+  if(!edited)return;
+ }
+ busy=true;paint(latest);
+try{const r=await fetch('/api/voice',{method:'POST',headers:{'Content-Type':'application/json','X-Desk':'1'},body:JSON.stringify({action,reviewId,edited})});const data=await r.json();if(!data.ok)throw Error(data.message);await new Promise(r=>setTimeout(r,350))}
+catch(e){notice=e.message||'操作失败，请重试';until=Date.now()+6000}finally{busy=false;await refresh()}}
+$('main').onclick=()=>act($('main').dataset.action);$('mode').onclick=()=>act(latest.desk?.active?'disable':'enable');$('cancel').onclick=()=>act(latest.desk?.reviewId?'discard':'cancel');$('clear').onclick=()=>act('clear');
+async function poll(){await refresh();setTimeout(poll,document.hidden?1800:275)}poll();document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+</script></body></html>

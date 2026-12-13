@@ -1,0 +1,15 @@
+#!/bin/zsh
+set -eu
+cd -- "${0:A:h:h}"
+exec build/red-phone-venv/bin/python - "$1" <<'PY'
+import subprocess
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+with TemporaryDirectory(prefix="codex-tel-voice-") as folder:
+    output = Path(folder) / "voice.wav"
+    subprocess.run(["/usr/bin/afconvert", "-f", "WAVE", "-d", "LEI16@16000", "-c", "1",
+                    sys.argv[1], str(output)], check=True)
+    subprocess.run(["codex_phone/local-transcriber", str(output)], check=True)
+PY
